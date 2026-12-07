@@ -3,10 +3,205 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="내 시간표에 맞춰 등교·하교 시간의 날씨를 알려주는 웹앱">
+    <title>등굣길 날씨</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
     <link rel="stylesheet" href="./main.css">
-    <title>과제</title>
 </head>
 <body>
+
+    <!-- 날씨 아이콘 모음 -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="ic-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+        <symbol id="ic-partly" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6.2A3.5 3.5 0 0 1 14 5.2M5.2 9.5a3.5 3.5 0 0 1 .6-2.3M8.5 2.5v1M3.2 5l.8.7"/><path d="M8 19a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 18.2 12a3.5 3.5 0 0 1 .3 7z"/></g></symbol>
+        <symbol id="ic-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17.2 11a3.5 3.5 0 0 1 .3 7z"/></g></symbol>
+        <symbol id="ic-fog" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></g></symbol>
+        <symbol id="ic-rain" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17.2 8a3.5 3.5 0 0 1 .3 7z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/></g></symbol>
+        <symbol id="ic-snow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17.2 8a3.5 3.5 0 0 1 .3 7z"/><path d="M8.5 19h.01M12 20.5h.01M15.5 19h.01"/></g></symbol>
+        <symbol id="ic-storm" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17.2 8a3.5 3.5 0 0 1 .3 7z"/><path d="M12.5 15l-2 3.5h3l-2 3.5"/></g></symbol>
+        <symbol id="ic-umbrella" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 12v6.5a2 2 0 0 1-4 0"/></g></symbol>
+    </svg>
+
+    <div class="wrap">
+
+        <!-- 상단: 서비스 이름 + 위치 검색 -->
+        <header class="masthead">
+            <div class="wordmark">등굣길 날씨<small>시간표로 보는 등교·하교 날씨</small></div>
+            <form class="loc" id="locForm" autocomplete="off">
+                <label for="locInput">위치</label>
+                <input id="locInput" type="text" placeholder="예: 서울, 수원시">
+                <button type="submit">변경</button>
+            </form>
+        </header>
+        <p class="loc-status" id="locStatus" role="status" aria-live="polite"></p>
+
+        <!-- 요일 선택 -->
+        <nav class="days" id="dayTabs" aria-label="요일 선택"></nav>
+
+        <!-- 오늘의 브리핑 -->
+        <section class="hero" id="hero">
+            <div class="rainfx" id="rainfx" aria-hidden="true"></div>
+            <div class="hero-text">
+                <p class="date" id="heroDate"></p>
+                <h1 id="headline"></h1>
+                <p class="advice" id="advice"></p>
+                <p class="status" id="weatherStatus" role="status" aria-live="polite"></p>
+            </div>
+            <div class="hero-side">
+                <table class="commute num" id="commuteTable">
+                    <tbody>
+                        <tr data-key="go">
+                            <td class="k">등교</td>
+                            <td class="t">--:--</td>
+                            <td class="w"></td>
+                            <td class="deg"></td>
+                            <td class="p"></td>
+                        </tr>
+                        <tr data-key="back">
+                            <td class="k">하교</td>
+                            <td class="t">--:--</td>
+                            <td class="w"></td>
+                            <td class="deg"></td>
+                            <td class="p"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="basis" id="basis"></p>
+                <p class="pack" id="pack"></p>
+            </div>
+        </section>
+
+        <!-- 시간별 그래프 -->
+        <section class="section">
+            <div class="section-head">
+                <h2>시간별 기온과 강수확률</h2>
+                <span id="chartRange"></span>
+            </div>
+            <div class="chart-box">
+                <canvas id="chart" aria-label="시간별 기온과 강수확률 그래프" role="img"></canvas>
+                <p class="chart-empty" id="chartEmpty"></p>
+            </div>
+            <div class="legend">
+                <span><i class="lg-rain-soft"></i>강수확률</span>
+                <span><i class="lg-rain"></i>강수확률 50% 이상</span>
+                <span><i class="lg-temp"></i>기온</span>
+                <span><i class="lg-class"></i>수업 시간</span>
+            </div>
+        </section>
+
+        <!-- 시간표 + 수업 추가 -->
+        <section class="section">
+            <div class="section-head">
+                <h2>이번 주 시간표</h2>
+                <span>수업을 누르면 수정할 수 있어요</span>
+            </div>
+            <div class="split">
+                <div class="tt num" id="timetable"></div>
+
+                <div class="form">
+                    <h3>수업 추가</h3>
+                    <form id="addForm" novalidate autocomplete="off">
+                        <div class="field">
+                            <label for="fName">과목명</label>
+                            <input id="fName" name="name" type="text" maxlength="20" placeholder="웹프로그래밍">
+                        </div>
+                        <div class="field">
+                            <label for="fDay">요일</label>
+                            <select id="fDay" name="day">
+                                <option value="0">월</option>
+                                <option value="1">화</option>
+                                <option value="2">수</option>
+                                <option value="3">목</option>
+                                <option value="4">금</option>
+                            </select>
+                        </div>
+                        <div class="field pair">
+                            <div><label for="fStart">시작</label><input id="fStart" name="start" type="time" value="09:00" step="600"></div>
+                            <div><label for="fEnd">종료</label><input id="fEnd" name="end" type="time" value="10:30" step="600"></div>
+                        </div>
+                        <div class="field">
+                            <label for="fRoom">강의실</label>
+                            <input id="fRoom" name="room" type="text" maxlength="20" placeholder="공학관 301">
+                        </div>
+                        <button type="submit" class="primary">시간표에 추가</button>
+                        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+                    </form>
+                    <div class="commute-set">
+                        <label for="commuteMin">통학 시간</label><input id="commuteMin" type="number" min="0" max="180" step="5" class="num">분
+                        <p>첫 수업 시작에서 빼서 등교 시각을 정해요.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="foot">
+            <span>날씨 데이터 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>
+            <span>시간표는 이 브라우저에만 저장돼요</span>
+        </footer>
+    </div>
+
+    <!-- 수업 상세 편집 -->
+    <div class="modal-backdrop" id="modal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-head">
+                <h3 id="modalTitle">수업 수정</h3>
+                <button type="button" class="icon-btn" data-close aria-label="닫기">×</button>
+            </div>
+            <form id="editForm" novalidate autocomplete="off">
+                <div class="field">
+                    <label for="eName">과목명</label>
+                    <input id="eName" type="text" maxlength="20">
+                </div>
+                <div class="field pair three">
+                    <div>
+                        <label for="eDay">요일</label>
+                        <select id="eDay">
+                            <option value="0">월</option>
+                            <option value="1">화</option>
+                            <option value="2">수</option>
+                            <option value="3">목</option>
+                            <option value="4">금</option>
+                        </select>
+                    </div>
+                    <div><label for="eStart">시작</label><input id="eStart" type="time" step="600"></div>
+                    <div><label for="eEnd">종료</label><input id="eEnd" type="time" step="600"></div>
+                </div>
+                <div class="field">
+                    <label for="eRoom">강의실</label>
+                    <input id="eRoom" type="text" maxlength="20">
+                </div>
+                <div class="field">
+                    <label for="eMemo">메모</label>
+                    <textarea id="eMemo" rows="2" maxlength="200" placeholder="과제 마감, 시험 범위 등"></textarea>
+                </div>
+                <div class="field">
+                    <label>챙길 것</label>
+                    <ul class="checklist" id="eItems"></ul>
+                    <div class="item-add">
+                        <input id="eItemInput" type="text" maxlength="20" placeholder="예: 노트북">
+                        <button type="button" id="eItemAdd" class="ghost">추가</button>
+                    </div>
+                </div>
+                <p class="form-status" id="editStatus" role="status" aria-live="polite"></p>
+                <div class="modal-foot">
+                    <button type="button" class="danger" id="eDelete">수업 삭제</button>
+                    <span class="spacer"></span>
+                    <button type="button" class="ghost" data-close>취소</button>
+                    <button type="submit" class="primary">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="./js/store.js"></script>
+    <script src="./js/timetable.js"></script>
+    <script src="./js/briefing.js"></script>
+    <script src="./js/modal.js"></script>
+    <script src="./js/weather.js"></script>
+    <script src="./js/chart.js"></script>
+    <script src="./js/effects.js"></script>
     <script src="./main.js"></script>
 </body>
 </html>
