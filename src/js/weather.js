@@ -94,7 +94,7 @@
                 latitude: loc.lat,
                 longitude: loc.lon,
                 hourly: 'temperature_2m,precipitation_probability,weather_code',
-                timezone: 'Asia/Seoul',
+                timezone: 'auto', // 선택한 지역의 현지 시각 기준으로 받기
                 start_date: App.ymd(dates[0]),
                 end_date: App.ymd(dates[dates.length - 1])
             });
