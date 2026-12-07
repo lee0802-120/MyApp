@@ -50,10 +50,9 @@
 
     function adviceOf(g, b, times) {
         if (g.desc.wet || b.desc.wet) {
-            const worst = b.prob >= g.prob ? { w: b, t: times.back } : { w: g, t: times.go };
-            const hour = Math.round(worst.t / 60);
+            const worst = b.prob >= g.prob ? { w: b, name: '하교', t: times.back } : { w: g, name: '등교', t: times.go };
             const tail = worst.w.desc.kind === '눈' ? '길이 미끄러울 수 있어요.' : '우산을 챙기세요.';
-            return { warn: true, umbrella: true, text: `${hour}시 강수확률 ${worst.w.prob}% — ${tail}` };
+            return { warn: true, umbrella: true, text: `${worst.name}(${App.toHHMM(worst.t)}) 강수확률 ${worst.w.prob}% — ${tail}` };
         }
         const diff = Math.round(g.temp - b.temp);
         if (diff >= 5) return { warn: false, text: `하교 땐 ${diff}° 더 쌀쌀해요. 겉옷을 챙기세요.` };
