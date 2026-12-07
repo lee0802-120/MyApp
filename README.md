@@ -43,7 +43,6 @@ src/
     weather.js      선택: fetch·상태 안내
     chart.js        선택: Chart.js
     effects.js      선택: jQuery 확장
-design/mockup.html  디자인 초안
 ```
 
 모듈끼리는 jQuery 사용자 정의 이벤트(`app:change`, `app:day`, `app:weather` 등)로 연결됩니다.
