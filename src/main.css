@@ -96,7 +96,8 @@ svg.i { width: 1em; height: 1em; vertical-align: -0.15em; }
 
 /* 비 효과 (jQuery로 움직임) */
 .rainfx { position: absolute; inset: -20px 0 0 0; pointer-events: none; overflow: hidden; z-index: 0; }
-.rainfx .drop { position: absolute; width: 1px; height: 14px; background: var(--rain); opacity: .25; }
+.rainfx .drop { position: absolute; width: 1px; height: 14px; background: var(--rain); opacity: 0; }
+.rainfx .drop.flake { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
 .hero-text, .hero-side { position: relative; z-index: 1; }
 
 /* ───────────── 상태 문구 ───────────── */
@@ -234,7 +235,8 @@ svg.i { width: 1em; height: 1em; vertical-align: -0.15em; }
 .checklist li .icon-btn { font-size: 16px; }
 .checklist .none { color: var(--muted); font-size: 13px; border: 0; }
 .item-add { display: flex; gap: 8px; align-items: flex-end; }
-.item-add button { padding: 6px 12px; }
+.item-add input { flex: 1; min-width: 0; }
+.item-add button { flex-shrink: 0; padding: 6px 12px; white-space: nowrap; }
 
 /* ───────────── 하단 ───────────── */
 .foot {
@@ -258,6 +260,7 @@ svg.i { width: 1em; height: 1em; vertical-align: -0.15em; }
     .chart-box { height: 230px; }
     .tt { grid-template-columns: 30px repeat(5, minmax(0, 1fr)); }
     .cls { font-size: 11px; padding: 4px; left: 2px; right: 2px; }
+    .cls b { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
     .cls span { display: none; }
     .cls .x { display: none; }
 }

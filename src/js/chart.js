@@ -87,7 +87,7 @@
                 layout: { padding: { top: 26 } },
                 interaction: { mode: 'index', intersect: false },
                 scales: {
-                    x: { grid: { display: false }, border: { color: COLOR.ink }, ticks: { padding: 16 } },
+                    x: { grid: { display: false }, border: { color: COLOR.ink }, ticks: { padding: 16, maxRotation: 0, autoSkipPadding: 8 } },
                     y: {
                         min: 0, max: 100, position: 'left',
                         ticks: { stepSize: 50, callback: v => v + '%' },
